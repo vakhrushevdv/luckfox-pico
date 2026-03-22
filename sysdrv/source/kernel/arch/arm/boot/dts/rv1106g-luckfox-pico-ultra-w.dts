@@ -33,30 +33,32 @@
 		BT,wake_host_irq = <&gpio1 RK_PA2 GPIO_ACTIVE_HIGH>;
 		status = "okay";
 	};
+
+	sound {
+		compatible = "simple-audio-card";
+		status = "okay";
+		simple-audio-card,name = "UDA1334A-Dummy-Codec";
+		simple-audio-card,mclk-fs = <0x80>;
+		simple-audio-card,format = "i2s";
+		simple-audio-card,bitclock-master = <&soundcpu>;
+		simple-audio-card,frame-master = <&soundcpu>;
+
+		soundcpu: simple-audio-card,cpu {
+			sound-dai = <&i2s0_8ch>;
+		};
+
+		simple-audio-card,codec {
+			sound-dai = <&uda1334a>;
+			status = "okay";
+		};
+	};
+
+	uda1334a: uda1334a-codec {
+		compatible = "rockchip,dummy-codec";
+		status = "okay";
+		#sound-dai-cells = <0>;
+	};
 };
-
-/**********CRU**********/
-//&cru {
-//	assigned-clocks =
-//		<&cru PLL_GPLL>, <&cru PLL_CPLL>,
-//		<&cru ARMCLK>,
-//		<&cru ACLK_PERI_ROOT>, <&cru HCLK_PERI_ROOT>,
-//		<&cru PCLK_PERI_ROOT>, <&cru ACLK_BUS_ROOT>,
-//		<&cru PCLK_TOP_ROOT>, <&cru PCLK_PMU_ROOT>,
-//		<&cru HCLK_PMU_ROOT>, <&cru CLK_500M_SRC>;
-//	assigned-clock-rates =
-//		<1188000000>, <700000000>,
-//		<1104000000>,
-//		<400000000>, <200000000>,
-//		<100000000>, <300000000>,
-//		<100000000>, <100000000>,
-//		<200000000>, <700000000>;
-//};
-
-/**********NPU**********/
-//&npu {
-//	assigned-clock-rates = <700000000>;
-//};
 
 /**********EMMC**********/
 &emmc {
@@ -103,6 +105,90 @@
 				<3 RK_PA1 1 &pcfg_pull_down>;
 		};
 	};
+
+	i2s0 {
+		i2s0_lrck: i2s0-lrck {
+			rockchip,pins =
+				/* i2s0_lrck (WSEL) - GPIO2A1 */
+				<2 RK_PA1 2 &pcfg_pull_none>;
+		};
+
+		i2s0_mclk: i2s0-mclk {
+			rockchip,pins =
+				/* i2s0_mclk - GPIO2A2 */
+				<2 RK_PA2 2 &pcfg_pull_none>;
+		};
+		i2s0-lrck {
+			rockchip,pins = <2 RK_PA1 2 &pcfg_pull_none>;
+		};
+
+		i2s0-mclk {
+			rockchip,pins = <2 RK_PA2 2 &pcfg_pull_none>;
+		};
+
+		i2s0-sclk {
+			rockchip,pins = <2 RK_PA0 2 &pcfg_pull_none>;
+		};
+
+		i2s0-sdi0 {
+			rockchip,pins = <2 RK_PA5 2 &pcfg_pull_none>;
+		};
+
+		i2s0-sdo0 {
+			rockchip,pins = <2 RK_PA4 2 &pcfg_pull_none>;
+		};
+
+		i2s0-sdo1-sdi3 {
+			rockchip,pins = <2 RK_PA7 2 &pcfg_pull_none>;
+		};
+
+		i2s0-sdo2-sdi2 {
+			rockchip,pins = <2 RK_PA6 2 &pcfg_pull_none>;
+		};
+
+		i2s0-sdo3-sdi1 {
+			rockchip,pins = <2 RK_PA3 2 &pcfg_pull_none>;
+		};
+
+		i2s0-dsd {
+			rockchip,pins = 
+				<2 RK_PA0 2 &pcfg_pull_none>,
+				<2 RK_PA2 2 &pcfg_pull_none>,
+				<2 RK_PA4 2 &pcfg_pull_none>,
+				<2 RK_PA1 0 &pcfg_pull_none>,
+				<2 RK_PA7 2 &pcfg_pull_none>,
+				<2 RK_PA6 2 &pcfg_pull_none>,
+				<2 RK_PA3 2 &pcfg_pull_none>;
+		};
+		/*
+		mute-gpio {
+			rockchip,pins = <1 0x1b 0 0x4d>;
+		};
+
+		mute-inv-gpio {
+			rockchip,pins = <2 RK_PA5 0 &pcfg_pull_none>;
+		};
+
+		dsd-on-gpio {
+			rockchip,pins = <1 0x18 0 0x50>;
+		};
+
+		mclk-sel-gpio {
+			rockchip,pins = <1 0x19 0 0x50>;
+		};*/
+
+		i2s0_pins: i2s0-pins {
+			rockchip,pins =
+				/* i2s0_lrck (WSEL) - GPIO2A1 */
+				<2 RK_PA1 2 &pcfg_pull_none>,
+				/* i2s0_mclk - GPIO2A2 */
+				<2 RK_PA2 2 &pcfg_pull_none>,
+				/* i2s0_sclk (BCLK) - GPIO2A0 */
+				<2 RK_PA0 2 &pcfg_pull_none>,
+				/* i2s0_sdo0 (DIN) - GPIO2A4 */
+				<2 RK_PA4 2 &pcfg_pull_none>;
+		};
+	};
 };
 
 
@@ -144,4 +230,115 @@
 	spidev@0 {
 		spi-max-frequency = <50000000>;
 	};
+};
+
+/********* DISABLE *************/
+
+&rgb {
+    status = "disabled";
+};
+
+&rgb_in_vop {
+    status = "disabled";
+};
+
+&vop {
+    status = "disabled";
+};
+
+&display_subsystem {
+    status = "disabled";
+};
+
+&tsadc {
+    status = "disabled";
+};
+
+&GT911 {
+    status = "disabled";
+};
+
+&sc3336 {
+    status = "disabled";
+};
+
+&mis5001 {
+    status = "disabled";
+};
+
+&rkcif {
+    status = "disabled";
+};
+
+&rkcif_mipi_lvds {
+    status = "disabled";
+};
+
+&rkcif_mipi_lvds_sditf {
+    status = "disabled";
+};
+
+&rkisp {
+    status = "disabled";
+};
+
+&rkisp_vir0 {
+    status = "disabled";
+};
+
+&csi2_dphy0 {
+    status = "disabled";
+};
+
+&csi2_dphy_hw {
+    status = "disabled";
+};
+
+&mipi0_csi2 {
+    status = "disabled";
+};
+
+&panel {
+    status = "disabled";
+};
+
+&backlight {
+    status = "disabled";
+};
+
+&rmii_phy {
+	/delete-property/ rockchip,thermal-zone;
+};
+
+
+/**********I2S - External UDA1334A Codec**********/
+/* Disable internal codec so it doesn't route I2S away from external codec */
+&acodec_sound {
+	status = "disabled";
+};
+
+&acodec {
+	status = "disabled";
+};
+
+&i2s0_8ch {
+	#sound-dai-cells = <0>;
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2s0_pins>;
+	clocks = <&cru MCLK_I2S0_8CH_TX>,
+			 <&cru MCLK_I2S0_8CH_RX>,
+			 <&cru HCLK_I2S0>,
+			 <&cru CLK_I2S0_8CH_TX_SRC>,
+			 <&cru CLK_I2S0_8CH_RX_SRC>,
+			 <&cru PLL_GPLL>,
+			 <&cru PLL_GPLL>;
+	clock-names =
+		"mclk_tx",
+		"mclk_rx",
+		"hclk",
+		"mclk_tx_src",
+		"mclk_rx_src",
+		"mclk_root0",
+		"mclk_root1";
 };
